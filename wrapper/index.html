@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#065F46" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rumah Tahfidz" />
+  <meta name="description" content="Aplikasi pembelajaran dan pemantauan hafalan Al-Qur'an Rumah Tahfidz." />
+  <title>Rumah Tahfidz</title>
+
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23065F46'/%3E%3Cpath d='M92 30a22 22 0 1 1-24 34 18 18 0 0 0 24-34Z' fill='%23D97706'/%3E%3Cpath d='M28 46c12-6 26-6 36 2 10-8 24-8 36-2v46c-12-6-26-6-36 2-10-8-24-8-36-2V46Z' fill='none' stroke='%23FFFFFF' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M64 48v46' stroke='%23FFFFFF' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23065F46'/%3E%3Cpath d='M138 45a33 33 0 1 1-36 51 27 27 0 0 0 36-51Z' fill='%23D97706'/%3E%3Cpath d='M42 69c18-9 39-9 54 3 15-12 36-12 54-3v69c-18-9-39-9-54 3-15-12-36-12-54-3V69Z' fill='none' stroke='%23FFFFFF' stroke-width='10' stroke-linejoin='round'/%3E%3Cpath d='M96 72v69' stroke='%23FFFFFF' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background-color: #065F46;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.25s ease;
+    }
+    #splash.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .logo-box {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .spinner {
+      width: 26px;
+      height: 26px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #D97706;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    #gasFrame {
+      width: 100%;
+      height: 100dvh;
+      border: 0;
+      display: block;
+      background: #F8FAFC;
+    }
+    #configNotice {
+      display: none;
+      max-width: 360px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <div class="logo-box">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+      </svg>
+    </div>
+    <div>
+      <h1 style="font-size: 18px; font-weight: 700;">Rumah Tahfidz</h1>
+      <p style="font-size: 12px; opacity: 0.85; margin-top: 4px;">Menghubungkan ke server pembelajaran...</p>
+    </div>
+    <div class="spinner"></div>
+    <div id="configNotice">
+      URL Google Apps Script belum diatur. Ganti nilai <code>GAS_EXEC_URL</code> di file <code>wrapper/index.html</code> dengan URL deployment <code>/exec</code> Anda.
+    </div>
+  </div>
+
+  <iframe
+    id="gasFrame"
+    title="Rumah Tahfidz App"
+    allow="microphone; autoplay; clipboard-write; encrypted-media"
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+
+  <script>
+    (function () {
+      // URL Web App (/exec) dari Google Apps Script Anda
+      var GAS_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyVUply-g9eJh5V_SKQByKIhVYbCHoPIEraNlnrjxuMSJ1cdxi6gLfYTKGdzqCXSpQ/exec';
+
+      var splash = document.getElementById('splash');
+      var frame = document.getElementById('gasFrame');
+      var notice = document.getElementById('configNotice');
+
+      if (GAS_EXEC_URL.indexOf('GANTI_DENGAN_DEPLOYMENT_ID_ANDA') !== -1) {
+        notice.style.display = 'block';
+        return;
+      }
+
+      // Jembatan parameter URL (meneruskan query string ke GAS jika ada)
+      var targetUrl = GAS_EXEC_URL;
+      if (window.location.search) {
+        var joiner = targetUrl.indexOf('?') === -1 ? '?' : '&';
+        targetUrl = targetUrl + joiner + window.location.search.substring(1);
+      }
+
+      frame.addEventListener('load', function () {
+        splash.classList.add('hidden');
+        setTimeout(function () {
+          splash.style.display = 'none';
+        }, 300);
+      });
+
+      frame.src = targetUrl;
+    })();
+  </script>
+</body>
+</html>
